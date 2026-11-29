@@ -68,7 +68,7 @@ export function UserAuthForm({
   const { t } = useTranslation()
   const [isLoading, setIsLoading] = useState(false)
   const [wechatCode, setWeChatCode] = useState('')
-  const [agreedToLegal, setAgreedToLegal] = useState(false)
+  const [agreedToLegal, setAgreedToLegal] = useState(true)
   const [passkeySupported, setPasskeySupported] = useState(false)
   const [isPasskeyLoading, setIsPasskeyLoading] = useState(false)
   const [passkeyDomains, setPasskeyDomains] = useState<PasskeyDomains | null>(
@@ -124,11 +124,8 @@ export function UserAuthForm({
     passkeyLoginEnabled || hasWeChatLogin || hasOAuthLogin
 
   useEffect(() => {
-    if (requiresLegalConsent) {
-      setAgreedToLegal(false)
-    } else {
-      setAgreedToLegal(true)
-    }
+    // 默认勾选同意条款（站点要求：不勾选就无法登录，默认替用户勾上）
+    setAgreedToLegal(true)
   }, [requiresLegalConsent])
 
   useEffect(() => {
@@ -349,8 +346,6 @@ export function UserAuthForm({
         className={cn('grid gap-4', className)}
         {...props}
       >
-        {hasAlternativeLogin && alternativeLoginMethods}
-
         {passwordLoginEnabled && (
           <>
             {/* Username Field */}
@@ -394,7 +389,14 @@ export function UserAuthForm({
                 </FormItem>
               )}
             />
+          </>
+        )}
 
+        {/* OAuth / 快捷登录：密码栏下方、登录按钮上方 */}
+        {hasAlternativeLogin && alternativeLoginMethods}
+
+        {passwordLoginEnabled && (
+          <>
             {/* Submit Button */}
             <Button
               type='submit'

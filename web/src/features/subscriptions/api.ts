@@ -194,7 +194,12 @@ export async function listWaffoPancakeSubscriptionProductOptions(): Promise<
 export async function paySubscriptionEpay(
   data: SubscriptionPayRequest & { payment_method: string }
 ): Promise<SubscriptionPayResponse & { url?: string }> {
-  const res = await api.post('/api/subscription/epay/pay', data)
+  // 支付中心（pc_ 前缀）走自己的入口：落一张订阅单后跳本站收银页。
+  // 返回形状和易支付保持一致（message/data/url），弹窗里的表单提交逻辑不用改。
+  const endpoint = data.payment_method?.startsWith('pc_')
+    ? '/api/subscription/payment-center/pay'
+    : '/api/subscription/epay/pay'
+  const res = await api.post(endpoint, data)
   return {
     ...res.data,
     url: res.data.url || (res as unknown as { url?: string }).url,

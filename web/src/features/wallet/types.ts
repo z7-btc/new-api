@@ -40,6 +40,7 @@ export type PaymentResponse = ApiResponse<Record<string, unknown>> & {
 }
 export type StripePaymentResponse = ApiResponse<{ pay_link: string }>
 export type AffiliateCodeResponse = ApiResponse<string>
+export type AffiliateInfoResponse = ApiResponse<AffiliateInfo>
 export type AffiliateTransferResponse = ApiResponse
 export type CreemPaymentResponse = ApiResponse<{ checkout_url: string }>
 export type WaffoPaymentResponse = ApiResponse<
@@ -218,6 +219,26 @@ export interface AmountRequest {
 export interface AffiliateTransferRequest {
   /** Quota amount to transfer */
   quota: number
+}
+
+/**
+ * Referral commission info (top-up based tiers)
+ */
+export interface AffiliateInfo {
+  /** Referral code */
+  code: string
+  /** Current commission rate in basis points (500 = 5%) */
+  rate_bps: number
+  /** Number of invited users */
+  invite_count: number
+  /** Cumulative top-up amount (USD) made by invited users */
+  team_topup_money: number
+  /** Cumulative commission earned (quota units) */
+  commission_quota: number
+  /** Team top-up amount (USD) needed for the next tier; 0 = top tier */
+  next_threshold_money: number
+  /** Commission rate (basis points) of the next tier */
+  next_rate_bps: number
 }
 
 /**

@@ -32,6 +32,7 @@ import {
   ServerCog,
   Settings,
   ShieldCheck,
+  Terminal,
   Ticket,
   User,
   Users,
@@ -88,6 +89,11 @@ export function useSidebarData(badges: SidebarBadges = {}): SidebarData {
             title: t('API Keys'),
             url: '/keys',
             icon: Key,
+          },
+          {
+            title: t('Connect Guide'),
+            url: '/connect',
+            icon: Terminal,
           },
           {
             title: t('Usage Logs'),

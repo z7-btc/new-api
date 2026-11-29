@@ -28,8 +28,10 @@ import {
   requireServerSuccess,
 } from '@/lib/server-error-message'
 
-import { getAffiliateCode, transferAffiliateQuota } from '../api'
+import { getAffiliateCode, getAffiliateInfo, transferAffiliateQuota } from '../api'
 import { generateAffiliateLink } from '../lib'
+
+import type { AffiliateInfo } from '../types'
 
 // ============================================================================
 // Affiliate Hook
@@ -38,6 +40,7 @@ import { generateAffiliateLink } from '../lib'
 export function useAffiliate() {
   const [affiliateCode, setAffiliateCode] = useState<string>('')
   const [affiliateLink, setAffiliateLink] = useState<string>('')
+  const [affiliateInfo, setAffiliateInfo] = useState<AffiliateInfo | null>(null)
   const [loading, setLoading] = useState(true)
   const [transferring, setTransferring] = useState(false)
   const { copyToClipboard } = useCopyToClipboard()
@@ -46,12 +49,28 @@ export function useAffiliate() {
   const fetchAffiliateCode = useCallback(async () => {
     try {
       setLoading(true)
-      const response = requireServerSuccess(await getAffiliateCode())
+      const [codeResponse, infoResponse] = await Promise.all([
+        getAffiliateCode(),
+        getAffiliateInfo().catch(() => null),
+      ])
 
+      const response = requireServerSuccess(codeResponse)
       if (response.success && response.data) {
         setAffiliateCode(response.data)
         const link = generateAffiliateLink(response.data)
         setAffiliateLink(link)
+      }
+
+      // 返佣信息失败不影响推荐链接展示。
+      if (infoResponse) {
+        try {
+          const info = requireServerSuccess(infoResponse)
+          if (info.success && info.data) {
+            setAffiliateInfo(info.data)
+          }
+        } catch {
+          // ignore
+        }
       }
     } catch (error) {
       handleServerError(error)
@@ -96,6 +115,7 @@ export function useAffiliate() {
   return {
     affiliateCode,
     affiliateLink,
+    affiliateInfo,
     loading,
     transferring,
     copyAffiliateLink,

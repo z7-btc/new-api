@@ -30,6 +30,7 @@ import type {
   PaymentResponse,
   StripePaymentResponse,
   AffiliateCodeResponse,
+  AffiliateInfoResponse,
   AffiliateTransferResponse,
   BillingHistoryResponse,
   CompleteOrderRequest,
@@ -186,6 +187,14 @@ export async function requestWaffoPancakePayment(
  */
 export async function getAffiliateCode(): Promise<AffiliateCodeResponse> {
   const res = await api.get('/api/user/aff')
+  return res.data
+}
+
+/**
+ * Get referral commission info (tier, team top-ups, total commission)
+ */
+export async function getAffiliateInfo(): Promise<AffiliateInfoResponse> {
+  const res = await api.get('/api/user/aff/info')
   return res.data
 }
 

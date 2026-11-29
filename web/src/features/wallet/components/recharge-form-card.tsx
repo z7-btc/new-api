@@ -257,7 +257,7 @@ export function RechargeFormCard({
                         >
                           <div className='flex w-full items-center justify-between'>
                             <div className='text-base font-semibold sm:text-lg'>
-                              {formatNumber(displayValue)}
+                              ¥{formatCurrency(actualPrice)}
                             </div>
                             {hasDiscount && (
                               <div className='text-xs font-medium text-green-600'>
@@ -269,18 +269,18 @@ export function RechargeFormCard({
                             {hasDiscount && savedAmount > 0 ? (
                               <Trans
                                 t={t}
-                                i18nKey='Pay {{amount}} <savings>• Save {{saved}}</savings>'
+                                i18nKey='Get {{amount}} quota <savings>• Save {{saved}}</savings>'
                                 values={{
-                                  amount: formatCurrency(actualPrice),
-                                  saved: formatCurrency(savedAmount),
+                                  amount: `$${formatNumber(displayValue)}`,
+                                  saved: `¥${formatCurrency(savedAmount)}`,
                                 }}
                                 components={{
                                   savings: <span className='text-green-600' />,
                                 }}
                               />
                             ) : (
-                              t('Pay {{amount}}', {
-                                amount: formatCurrency(actualPrice),
+                              t('Get {{amount}} quota', {
+                                amount: `$${formatNumber(displayValue)}`,
                               })
                             )}
                           </div>
